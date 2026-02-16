@@ -1,59 +1,199 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🎟 Ticket App (Laravel + React + Inertia)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A modern event management & ticketing admin panel built with Laravel, Inertia, React, and TailwindCSS.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Backend
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Laravel 12**
+    - https://laravel.com
+- **Laravel Breeze (React + Inertia stack)**
+    - https://laravel.com/docs/12.x/starter-kits
+- **PHP 8.1+**
+    - https://www.php.net
+- **PostgreSQL**
+    - https://www.postgresql.org/download
 
-## Learning Laravel
+### Frontend
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **React Js**
+    - https://react.dev
+- **Inertia.js**
+    - https://inertiajs.com
+- **Vite**
+    - https://vitejs.dev
+- **TailwindCSS**
+    - https://tailwindcss.com
+- **shadcn(UI Components)**
+    - https://ui.shadcn.com/docs/installation
+    - https://www.shadcn.io/ui
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Utility Libraries
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 📦 Installation Guide
 
-### Premium Partners
+Follow this carefully to avoid dependency conflicts.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+2️⃣ **Install PHP Dependencies**
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+2️⃣ **Environment Setup**
 
-## Code of Conduct
+⚠️ IMPORTANT: Always use the same Node version across team members.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Recommended:
 
-## Security Vulnerabilities
+Node.js v25+ (LTS)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Install dependencies:
 
-## License
+```bash
+npm install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+If dependency issues occur:
+
+```bash
+rm -rf node_modules package-lock.json
+nvm install --lts
+nvm use <version_number>
+npm install
+```
+
+Copy environment file:
+
+```bash
+cp .env.example .env
+```
+
+Generate app key:
+
+```bash
+php artisan key:generate
+```
+
+Configure database in .env: its necessary cause we using **PostgreSQL**
+
+```bash
+DB_DATABASE=your_database
+DB_USERNAME=(required in your pgsql configuration)
+DB_PASSWORD=(required in your pgsql configuration)
+```
+
+Run Migration & Seed
+
+```bash
+php artisan migrate --seed
+```
+
+or
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Admin Account (Seeder)
+
+```bash
+Email: superadmin@example.com
+Password: super123
+
+```
+
+3️⃣ **Running Development Server**
+
+```bash
+composer run dev
+```
+
+This will run:
+php artisan serve && npm run dev
+
+## 4️⃣ Clone Repository
+
+```bash
+git clone https://github.com/dev-ardi/ticketing-app-101
+cd ticket-app-101
+```
+
+📂 **_Project Structure (Important Parts)_**
+Sejauh ini masih seperti ini
+
+```markdown
+ticketing-app-101/
+├─ app/
+│ ├─ Http/
+│ │ ├─ Controllers/
+│ │ │ └─ Admin/
+│ │ │ └─ Auth/
+│ │ │ └─ AdminAuthenticatedSessionController.php
+│ │ └─ Middleware/
+│ │ └─ SetAdminInertiaRootView.php
+│ └─ Services/
+│ └─ Admin/
+│ └─ AdminAuthService.php
+│
+├─ bootstrap/
+│ └─ app.php (alias middleware: admin.inertia, dll)
+│
+├─ config/
+│ └─ auth.php (guard: admin)
+│
+├─ database/
+│ └─ seeders/
+│ ├─ AdminUserSeeder.php
+│ └─ DatabaseSeeder.php
+│
+├─ resources/
+│ ├─ views/
+│ │ ├─ app.blade.php (user breeze)
+│ │ └─ admin.blade.php (admin root view + @viteReactRefresh)
+│ │
+│ ├─ js/ (user side dari Breeze + shadcn ui)
+│ │ ├─ app.jsx (user inertia entry)
+│ │ ├─ bootstrap.js
+│ │ ├─ components/
+│ │ │ └─ ui/ (shadcn components hasil add)
+│ │ │ ├─ button._
+│ │ │ ├─ card._
+│ │ │ ├─ input._
+│ │ │ ├─ label._
+│ │ │ ├─ checkbox._
+│ │ │ ├─ alert._
+│ │ │ ├─ sidebar._ (shadcn sidebar)
+│ │ │ └─ ... (komponen shadcn lain yang kamu add)
+│ │ └─ lib/
+│ │ └─ utils._ (cn, dll — jika ada dari shadcn)
+│ │
+│ └─ admin/ (admin side terpisah)
+│ ├─ app.jsx (admin inertia entry)
+│ ├─ pages/
+│ │ ├─ auth/
+│ │ │ └─ login.jsx
+│ │ └─ cms/
+│ │ └─ dashboard.jsx
+│ ├─ layouts/
+│ │ └─ AdminLayout.jsx
+│ └─ components/
+│ └─ admin/
+│ ├─ AppSidebar.jsx
+│ ├─ AdminHeader.jsx
+│ └─ AdminFooter.jsx
+│
+├─ routes/
+│ ├─ web.php (user routes + require admin.php)
+│ ├─ auth.php (breeze user auth routes)
+│ └─ admin.php (admin auth + cms routes)
+│
+├─ jsconfig.json (paths: @/_ dan @admin/_)
+├─ vite.config.js (input admin/app.jsx + alias)
+└─ ...
+```
