@@ -5,7 +5,8 @@
             "@/*": ["resources/js/*"],
             "@admin/*": ["resources/admin/*"],
             "ziggy-js": ["./vendor/tightenco/ziggy"]
-        }
+        },
+        "ignoreDeprecations": "6.0" // Ignore deprecation warnings for TypeScript 6.0
     },
     "exclude": ["node_modules", "public"]
 }
