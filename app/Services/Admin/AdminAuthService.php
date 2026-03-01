@@ -14,17 +14,24 @@ class AdminAuthService
             'password' => ['required', 'string'],
         ]);
 
-        // ✅ paksa hanya admin yang bisa login via guard admin
-        $credentials['role'] = 'admin';
-
         $remember = $request->boolean('remember');
 
-        if (!Auth::guard('admin')->attempt($credentials, $remember)) {
-            return false;
+        // 1. Lakukan attempt standar (hanya mencocokkan email & password)
+        if (Auth::guard('admin')->attempt($credentials, $remember)) {
+
+            /** @var \App\Models\User $user */
+            $user = Auth::guard('admin')->user();
+
+            if ($user->isAdmin()) {
+                $request->session()->regenerate();
+                return true;
+            }
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
 
-        $request->session()->regenerate();
-        return true;
+        return false;
     }
 
     public function logout(Request $request): void

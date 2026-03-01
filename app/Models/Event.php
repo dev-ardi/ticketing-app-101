@@ -11,6 +11,9 @@ class Event extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
         'created_by',
         'title',
@@ -38,11 +41,15 @@ class Event extends Model
     protected static function booted(): void
     {
         static::creating(function (self $event) {
+            $event->id ??= (string) Str::uuid();
+
             if (blank($event->slug) && filled($event->title)) {
                 $event->slug = Str::slug($event->title);
             }
         });
     }
+
+    /** ================= RELATIONS ================= */
 
     public function createdBy()
     {
@@ -57,5 +64,16 @@ class Event extends Model
     public function images()
     {
         return $this->hasMany(EventImage::class);
+    }
+
+    /** transaksi */
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function tickets()
+    {
+        return $this->hasMany(Ticket::class);
     }
 }

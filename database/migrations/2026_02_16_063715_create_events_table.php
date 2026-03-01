@@ -12,10 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('events', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
 
-            // Admin yang membuat / mengelola data
-            $table->foreignId('created_by')->constrained('users');
+            //yang membuat / mengelola data
+            $table->foreignUuid('organizer_id')->nullable(); // future SaaS
+            $table->foreignUuid('created_by'); // user admin
 
             $table->string('title');
             $table->string('slug')->unique();
@@ -29,6 +30,8 @@ return new class extends Migration
             $table->text('address')->nullable();
             $table->string('city')->nullable();
             $table->text('map_url')->nullable();
+
+            // status & publish
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft');
             $table->timestampTz('published_at')->nullable();
             $table->string('cover_image_path')->nullable();

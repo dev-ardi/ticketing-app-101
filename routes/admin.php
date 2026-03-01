@@ -13,18 +13,18 @@ use Inertia\Inertia;
 Route::middleware(['web', 'admin.inertia'])->group(function () {
 
     // ===== ADMIN AUTH =====
-    Route::prefix('auth/admin')->name('admin.auth.')->group(function () {
+    Route::prefix('auth/admin')->group(function () {
+
         Route::get('/login', [AdminAuthenticatedSessionController::class, 'create'])
             ->middleware('guest:admin')
-            ->name('login');
+            ->name('login'); // 🔥 INI KUNCINYA
 
         Route::post('/login', [AdminAuthenticatedSessionController::class, 'store'])
-            ->middleware('guest:admin')
-            ->name('login.store');
+            ->middleware('guest:admin');
 
         Route::post('/logout', [AdminAuthenticatedSessionController::class, 'destroy'])
             ->middleware('auth:admin')
-            ->name('logout');
+            ->name('admin.logout');
     });
 
 

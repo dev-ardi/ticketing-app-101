@@ -4,24 +4,26 @@ namespace App\Services\Admin\Cms;
 
 use App\Models\Event;
 use App\Models\TicketType;
+use App\Services\Support\QueryBuilderService;
+use App\Services\Support\PaginationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class TicketTypeService
 {
-    public function list(Request $request, Event $event): array
-    {
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
-            'active' => ['nullable', 'in:all,active,inactive'],
-            'sort' => ['nullable', 'in:newest,oldest,price_asc,price_desc,name_asc,name_desc'],
-            'perPage' => ['nullable', 'integer', 'min:5', 'max:100'],
+    public function list(
+        Request $request,
+        Event $event,
+        QueryBuilderService $qb,
+        PaginationService $pagination
+    ): array {
+        $filters = $qb->fromRequest($request, [
+            'q'       => ['nullable', 'string', 'max:100'],
+            'status'  => ['nullable', 'in:draft,published,archived'],
+            'date'    => ['nullable', 'date'],
+            'sort'    => ['nullable', 'string'],
+            'perPage' => ['nullable', 'integer'],
         ]);
-
-        $q = $filters['q'] ?? null;
-        $active = $filters['active'] ?? 'all';
-        $sort = $filters['sort'] ?? 'newest';
-        $perPage = $filters['perPage'] ?? 10;
 
         $query = TicketType::query()
             ->where('event_id', $event->id)
@@ -33,40 +35,39 @@ class TicketTypeService
                 'price',
                 'currency',
                 'quota',
+                'sold',
+                'max_per_order',
                 'sale_start_at',
                 'sale_end_at',
                 'is_active',
                 'created_at',
-            ])
-            ->when($q, function ($qq) use ($q) {
-                $qq->where(function ($w) use ($q) {
-                    $w->where('name', 'ilike', "%{$q}%")
-                        ->orWhere('description', 'ilike', "%{$q}%");
-                });
-            })
-            ->when($active !== 'all', function ($qq) use ($active) {
-                $qq->where('is_active', $active === 'active');
-            });
+            ]);
 
-        $query = match ($sort) {
-            'oldest' => $query->orderBy('created_at', 'asc'),
-            'price_asc' => $query->orderBy('price', 'asc'),
-            'price_desc' => $query->orderBy('price', 'desc'),
-            'name_asc' => $query->orderBy('name', 'asc'),
-            'name_desc' => $query->orderBy('name', 'desc'),
-            default => $query->orderBy('created_at', 'desc'),
-        };
+        $query = $qb->search(
+            $query,
+            $filters['q'] ?? null,
+            ['name', 'description']
+        );
 
-        $ticketTypes = $query->paginate($perPage)->withQueryString();
+        $query = $qb->filter($query, $filters, [
+            'active' => fn($q, $v) =>
+            $v === 'all' ? null : $q->where('is_active', $v === 'active'),
+        ]);
+
+        $query = $qb->sort($query, $filters['sort'] ?? null, [
+            'newest' => ['created_at', 'desc'],
+            'oldest' => ['created_at', 'asc'],
+            'price_asc' => ['price', 'asc'],
+            'price_desc' => ['price', 'desc'],
+            'name_asc' => ['name', 'asc'],
+            'name_desc' => ['name', 'desc'],
+        ]);
+
+        $ticketTypes = $pagination->fromRequest($query, $request);
 
         return [
             'event' => $this->eventSummary($event),
-            'filters' => [
-                'q' => $q,
-                'active' => $active,
-                'sort' => $sort,
-                'perPage' => $perPage,
-            ],
+            'filters' => $filters,
             'ticketTypes' => $ticketTypes,
         ];
     }
@@ -77,6 +78,7 @@ class TicketTypeService
             'currency' => 'IDR',
             'price' => '0.00',
             'quota' => 0,
+            'max_per_order' => 10,
             'is_active' => true,
         ];
     }
@@ -87,10 +89,20 @@ class TicketTypeService
 
         $data['event_id'] = $event->id;
 
-        // Guard rule kecil: jika ada sale_end < sale_start, tolak
         $this->validateSaleWindow($data);
 
         return TicketType::create($data);
+    }
+
+    public function update(Request $request, TicketType $ticketType): TicketType
+    {
+        $data = $this->validatedPayload($request);
+
+        $this->validateSaleWindow($data);
+
+        $ticketType->update($data);
+
+        return $ticketType;
     }
 
     public function getForEdit(TicketType $ticketType): array
@@ -103,23 +115,14 @@ class TicketTypeService
             'price',
             'currency',
             'quota',
+            'sold',
+            'max_per_order',
             'sale_start_at',
             'sale_end_at',
             'is_active',
             'created_at',
             'updated_at',
         ]);
-    }
-
-    public function update(Request $request, TicketType $ticketType): TicketType
-    {
-        $data = $this->validatedPayload($request);
-
-        $this->validateSaleWindow($data);
-
-        $ticketType->update($data);
-
-        return $ticketType;
     }
 
     public function delete(TicketType $ticketType): void
@@ -134,10 +137,10 @@ class TicketTypeService
 
     public function ensureBelongsToEvent(Event $event, TicketType $ticketType): TicketType
     {
-        if ((int)$ticketType->event_id !== (int)$event->id) {
-            // Lebih baik 404 daripada 403 (jangan bocorin existence)
+        if ($ticketType->event_id !== $event->id) {
             abort(404);
         }
+
         return $ticketType;
     }
 
@@ -151,6 +154,7 @@ class TicketTypeService
             'currency' => ['required', 'string', 'size:3'],
 
             'quota' => ['required', 'integer', 'min:0'],
+            'max_per_order' => ['required', 'integer', 'min:1'],
 
             'sale_start_at' => ['nullable', 'date'],
             'sale_end_at' => ['nullable', 'date'],
@@ -161,10 +165,10 @@ class TicketTypeService
 
     private function validateSaleWindow(array $data): void
     {
-        $start = $data['sale_start_at'] ?? null;
-        $end = $data['sale_end_at'] ?? null;
-
-        if ($start && $end && strtotime($end) < strtotime($start)) {
+        if (
+            isset($data['sale_start_at'], $data['sale_end_at']) &&
+            strtotime($data['sale_end_at']) < strtotime($data['sale_start_at'])
+        ) {
             throw ValidationException::withMessages([
                 'sale_end_at' => 'Waktu akhir penjualan harus setelah waktu mulai penjualan.',
             ]);

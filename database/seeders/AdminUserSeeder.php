@@ -15,12 +15,13 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'superadmin@example.com'],
+            ['email' => 'superadmin@example.com'], // Identifier
             [
                 'name' => 'Super Admin',
-                'role' => 'admin',
+                'role' => 'super_admin', // Sesuaikan dengan enum di migration
                 'password' => Hash::make('super123'),
                 'email_verified_at' => now(),
+                'is_active' => true,
             ]
         );
     }
