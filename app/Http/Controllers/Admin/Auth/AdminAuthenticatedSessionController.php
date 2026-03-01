@@ -32,6 +32,6 @@ class AdminAuthenticatedSessionController extends Controller
     public function destroy(Request $request)
     {
         $this->authService->logout($request);
-        return redirect()->route('admin.auth.login');
+        return redirect()->route('login');
     }
 }
