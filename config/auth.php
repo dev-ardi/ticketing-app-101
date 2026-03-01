@@ -117,4 +117,11 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    'redirect_to' => function (\Illuminate\Http\Request $request) {
+        if ($request->is('cms/*') || $request->is('auth/admin/*')) {
+            return route('admin.auth.login');
+        }
+
+        return route('login');
+    },
 ];

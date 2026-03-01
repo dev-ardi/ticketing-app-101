@@ -6,69 +6,49 @@ use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use App\Services\Support\QueryBuilderService;
+use App\Services\Support\PaginationService;
 
 class EventService
 {
-    public function list(Request $request): array
-    {
-        $filters = $request->validate([
-            'q'      => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', 'in:draft,published,archived'],
-            'date'   => ['nullable', 'date'], // filter by event_date
-            'sort'   => ['nullable', 'in:newest,oldest,event_date_asc,event_date_desc'],
-            'perPage' => ['nullable', 'integer', 'min:5', 'max:100'],
+    public function list(
+        Request $request,
+        QueryBuilderService $qb,
+        PaginationService $pagination
+    ): array {
+        $filters = $qb->fromRequest($request, [
+            'q'       => ['nullable', 'string', 'max:100'],
+            'status'  => ['nullable', 'in:draft,published,archived'],
+            'date'    => ['nullable', 'date'],
+            'sort'    => ['nullable', 'string'],
+            'perPage' => ['nullable', 'integer'],
         ]);
 
-        $q = $filters['q'] ?? null;
-        $status = $filters['status'] ?? null;
-        $date = $filters['date'] ?? null;
-        $sort = $filters['sort'] ?? 'newest';
-        $perPage = $filters['perPage'] ?? 10;
-
         $query = Event::query()
-            ->select([
-                'id',
-                'title',
-                'slug',
-                'event_date',
-                'start_time',
-                'end_time',
-                'status',
-                'city',
-                'location_type',
-                'created_at',
-            ])
-            ->with(['createdBy:id,name'])
-            ->when($q, function ($qq) use ($q) {
-                $qq->where(function ($w) use ($q) {
-                    $w->where('title', 'ilike', "%{$q}%")
-                        ->orWhere('slug', 'ilike', "%{$q}%");
-                });
-            })
-            ->when($status, fn($qq) => $qq->where('status', $status))
-            ->when($date, fn($qq) => $qq->whereDate('event_date', $date));
+            ->with(['createdBy:id,name']);
 
-        // Sorting
-        $query = match ($sort) {
-            'oldest' => $query->orderBy('created_at', 'asc'),
-            'event_date_asc' => $query->orderBy('event_date', 'asc')->orderBy('start_time', 'asc'),
-            'event_date_desc' => $query->orderBy('event_date', 'desc')->orderBy('start_time', 'desc'),
-            default => $query->orderBy('created_at', 'desc'),
-        };
+        $query = $qb->search($query, $filters['q'] ?? null, [
+            'title',
+            'slug',
+            'city',
+        ]);
 
-        $events = $query
-            ->paginate($perPage)
-            ->withQueryString();
+        $query = $qb->filter($query, $filters, [
+            'status' => fn($q, $v) => $q->where('status', $v),
+            'date'   => fn($q, $v) => $q->whereDate('event_date', $v),
+        ]);
 
+        $query = $qb->sort($query, $filters['sort'] ?? null, [
+            'newest' => ['created_at', 'desc'],
+            'oldest' => ['created_at', 'asc'],
+            'event_date_asc' => ['event_date', 'asc'],
+            'event_date_desc' => ['event_date', 'desc'],
+        ]);
+
+        $events = $pagination->fromRequest($query, $request);
         return [
-            'filters' => [
-                'q' => $q,
-                'status' => $status,
-                'date' => $date,
-                'sort' => $sort,
-                'perPage' => $perPage,
-            ],
             'events' => $events,
+            'filters' => $filters,
         ];
     }
 
@@ -142,7 +122,10 @@ class EventService
         }
 
         // auto set published_at saat publish pertama kali
-        if (($data['status'] ?? null) === 'published' && $event->published_at === null) {
+        if (
+            ($data['status'] ?? null) === 'published'
+            && $event->status !== 'published'
+        ) {
             $data['published_at'] = now();
         }
 
@@ -157,7 +140,7 @@ class EventService
         $event->delete();
     }
 
-    private function validatedPayload(Request $request, ?int $ignoreId = null): array
+    private function validatedPayload(Request $request, ?string $ignoreId = null): array
     {
         // note: slug unik kita handle manual di makeUniqueSlug
         return $request->validate([
@@ -183,7 +166,7 @@ class EventService
         ]);
     }
 
-    private function makeUniqueSlug(string $baseSlug, ?int $ignoreId = null): string
+    private function makeUniqueSlug(string $baseSlug, ?string $ignoreId = null): string
     {
         $slug = $baseSlug;
         $i = 2;

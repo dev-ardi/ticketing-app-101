@@ -5,27 +5,30 @@ namespace App\Http\Controllers\Admin\Cms;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\Admin\Cms\EventService;
+use App\Services\Support\QueryBuilderService;
+use App\Services\Support\PaginationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class EventController extends Controller
 {
-    public function __construct(private readonly EventService $eventService) {}
+    public function __construct(
+        private readonly EventService $eventService
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request, QueryBuilderService $qb, PaginationService $pagination)
     {
-        $data = $this->eventService->list($request);
+        $data = $this->eventService->list($request, $qb, $pagination);
 
-        return Inertia::render('Cms/Events/Index', [
-            'filters' => $data['filters'],
+        return Inertia::render('Cms/Event/Index', [
             'events'  => $data['events'],
+            'filters' => $data['filters'],
         ]);
     }
 
     public function create()
     {
-        // nanti isi options (timezone, location_type, status default, dll)
-        return Inertia::render('Cms/Events/CreateEdit', [
+        return Inertia::render('Cms/Event/Create', [
             'defaults' => $this->eventService->defaults(),
         ]);
     }
@@ -34,13 +37,14 @@ class EventController extends Controller
     {
         $event = $this->eventService->create($request);
 
-        return redirect()->route('cms.events.edit', $event)
+        return redirect()
+            ->route('cms.events.index', $event->id)
             ->with('success', 'Event berhasil dibuat.');
     }
 
     public function edit(Event $event)
     {
-        return Inertia::render('Cms/Events/CreateEdit', [
+        return Inertia::render('Cms/Event/Edit', [
             'event' => $this->eventService->getForEdit($event),
         ]);
     }
@@ -49,14 +53,17 @@ class EventController extends Controller
     {
         $this->eventService->update($request, $event);
 
-        return back()->with('success', 'Event berhasil diperbarui.');
+        return redirect()
+            ->route('cms.events.index', $event->id)
+            ->with('success', 'Event berhasil diperbarui.');
     }
 
     public function destroy(Event $event)
     {
         $this->eventService->delete($event);
 
-        return redirect()->route('cms.events.index')
+        return redirect()
+            ->route('cms.events.index')
             ->with('success', 'Event berhasil dihapus.');
     }
 }

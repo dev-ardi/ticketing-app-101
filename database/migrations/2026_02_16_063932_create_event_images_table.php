@@ -12,12 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('event_images', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('event_id')->constrained('events')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('event_id')->constrained('events')->cascadeOnDelete();
             $table->string('path');
             $table->string('alt_text')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
+            $table->softDeletes();
             $table->index(['event_id', 'sort_order']);
         });
     }

@@ -7,19 +7,21 @@ use App\Models\Event;
 use App\Models\TicketType;
 use App\Services\Admin\Cms\TicketTypeService;
 use Illuminate\Http\Request;
+use App\Services\Support\QueryBuilderService;
+use App\Services\Support\PaginationService;
 use Inertia\Inertia;
 
 class TicketTypeController extends Controller
 {
     public function __construct(
-        private readonly TicketTypeService $service
+        private readonly TicketTypeService $service,
     ) {}
 
-    public function index(Request $request, Event $event)
+    public function index(Request $request, Event $event, QueryBuilderService $qb, PaginationService $pagination)
     {
-        $data = $this->service->list($request, $event);
+        $data = $this->service->list($request, $event, $qb, $pagination);
 
-        return Inertia::render('cms/events/ticket-types/index', [
+        return Inertia::render('Cms/TicketType/Index', [
             'event' => $data['event'],
             'filters' => $data['filters'],
             'ticketTypes' => $data['ticketTypes'],
@@ -28,7 +30,7 @@ class TicketTypeController extends Controller
 
     public function create(Event $event)
     {
-        return Inertia::render('cms/events/ticket-types/create', [
+        return Inertia::render('Cms/TicketType/Create', [
             'event' => $this->service->eventSummary($event),
             'defaults' => $this->service->defaults(),
         ]);
@@ -39,7 +41,7 @@ class TicketTypeController extends Controller
         $this->service->create($request, $event);
 
         return redirect()
-            ->route('cms.events.ticket-types.index', $event)
+            ->route('cms.events.ticket-types.index', $event->id)
             ->with('success', 'Ticket type berhasil dibuat.');
     }
 
@@ -47,7 +49,7 @@ class TicketTypeController extends Controller
     {
         $ticketType = $this->service->ensureBelongsToEvent($event, $ticketType);
 
-        return Inertia::render('cms/events/ticket-types/edit', [
+        return Inertia::render('Cms/TicketType/Edit', [
             'event' => $this->service->eventSummary($event),
             'ticketType' => $this->service->getForEdit($ticketType),
         ]);
@@ -59,7 +61,9 @@ class TicketTypeController extends Controller
 
         $this->service->update($request, $ticketType);
 
-        return back()->with('success', 'Ticket type berhasil diperbarui.');
+        return redirect()
+            ->route('cms.events.ticket-types.edit', [$event->id, $ticketType->id])
+            ->with('success', 'Ticket type berhasil diperbarui.');
     }
 
     public function destroy(Event $event, TicketType $ticketType)
@@ -69,7 +73,7 @@ class TicketTypeController extends Controller
         $this->service->delete($ticketType);
 
         return redirect()
-            ->route('cms.events.ticket-types.index', $event)
+            ->route('cms.events.ticket-types.index', $event->id)
             ->with('success', 'Ticket type berhasil dihapus.');
     }
 }

@@ -6,6 +6,8 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
+use Tighten\Ziggy\Ziggy;
+
 use Inertia\Inertia;
 
 class SetAdminInertiaRootView
@@ -18,10 +20,19 @@ class SetAdminInertiaRootView
     public function handle(Request $request, Closure $next)
     {
 
+        Inertia::share('ziggy', function () use ($request) {
+            return [
+                ...(new Ziggy)->toArray(),
+                'location' => $request->url(),
+            ];
+        });
+
         Inertia::setRootView('admin');
         Inertia::share([
             'auth' => function () {
-                $user = Auth::guard('admin')->user();
+                $user = Auth::guard('admin')->check()
+                    ? Auth::guard('admin')->user()
+                    : null;
 
                 return [
                     'guard' => 'admin',
