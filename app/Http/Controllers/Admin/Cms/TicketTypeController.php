@@ -20,7 +20,7 @@ class TicketTypeController extends Controller
     public function index(Request $request, Event $event, QueryBuilderService $qb, PaginationService $pagination)
     {
         $data = $this->service->list($request, $event, $qb, $pagination);
-
+        
         return Inertia::render('Cms/TicketType/Index', [
             'event' => $data['event'],
             'filters' => $data['filters'],

@@ -1,7 +1,7 @@
-import React from "react"
-import { router, usePage } from "@inertiajs/react"
+import React from "react";
+import { router, usePage } from "@inertiajs/react";
 
-import AdminLayout from "@admin/Layouts/AdminLayout"
+import AdminLayout from "@admin/Layouts/AdminLayout";
 import {
   Table,
   TableBody,
@@ -9,38 +9,38 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 
-import { Plus, MoreHorizontal } from "lucide-react"
+import { Plus, MoreHorizontal } from "lucide-react";
 
 export default function EventIndex() {
-  const page = usePage()
-  const events = page.props.events
-  const filters = page.props.filters || {}
+  const page = usePage();
+  const events = page.props.events;
+  const filters = page.props.filters || {};
 
   const updateFilter = (key, value) => {
     router.get(
       route("cms.events.index"),
       { ...filters, [key]: value },
       { preserveState: true, replace: true }
-    )
-  }
+    );
+  };
 
   return (
     <AdminLayout title="Events">
@@ -120,18 +120,14 @@ export default function EventIndex() {
 
             {events.data.map((event) => (
               <TableRow key={event.id}>
-                <TableCell className="font-medium">
-                  {event.title}
-                </TableCell>
+                <TableCell className="font-medium">{event.title}</TableCell>
 
                 <TableCell>
                   {event.event_date} {event.start_time}
                 </TableCell>
 
                 <TableCell>
-                  {event.location_type === "online"
-                    ? "Online"
-                    : event.city || "-"}
+                  {event.location_type === "online" ? "Online" : event.city || "-"}
                 </TableCell>
 
                 <TableCell>
@@ -157,26 +153,23 @@ export default function EventIndex() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem
-                        onClick={() =>
-                          router.visit(
-                            route("cms.events.edit", event.id)
-                          )
-                        }
+                        onClick={() => router.visit(route("cms.events.edit", event.id))}
                       >
                         Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() =>
+                          router.visit(route("cms.events.ticket-types.index", event.id))
+                        }
+                      >
+                        Manage Ticket Types
                       </DropdownMenuItem>
 
                       <DropdownMenuItem
                         className="text-red-600"
                         onClick={() => {
-                          if (
-                            confirm(
-                              "Are you sure you want to delete this event?"
-                            )
-                          ) {
-                            router.delete(
-                              route("cms.events.destroy", event.id)
-                            )
+                          if (confirm("Are you sure you want to delete this event?")) {
+                            router.delete(route("cms.events.destroy", event.id));
                           }
                         }}
                       >
@@ -213,5 +206,5 @@ export default function EventIndex() {
         </div>
       )}
     </AdminLayout>
-  )
+  );
 }
