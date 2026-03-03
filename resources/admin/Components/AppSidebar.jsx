@@ -20,7 +20,7 @@ import {
 const NAV = [
   { title: "Dashboard", href: "/cms/dashboard", icon: LayoutDashboard },
   { title: "Events", href: "/cms/events", icon: CalendarDays },
-  { title: "Ticket Types", href: "/cms/ticket-types", icon: Ticket },
+  { title: "Ticket", href: "/cms/#", icon: Ticket },
   { title: "Settings", href: "/cms/settings", icon: Settings },
 ]
 
